@@ -1,0 +1,40 @@
+LICENSE NOTICE FOR THE TEMPLATES DIRECTORY
+
+All legal agreement templates in this directory are the work of Common Paper
+(https://commonpaper.com) and are licensed under the Creative Commons
+Attribution 4.0 International License (CC BY 4.0).
+
+  License summary: https://creativecommons.org/licenses/by/4.0/
+  Full legal code: https://creativecommons.org/licenses/by/4.0/legalcode
+
+The templates were copied without modification from the public Common Paper
+GitHub repositories (https://github.com/CommonPaper):
+
+  Mutual-NDA.md                   https://github.com/CommonPaper/Mutual-NDA
+  Mutual-NDA-coverpage.md         https://github.com/CommonPaper/Mutual-NDA
+  CSA.md                          https://github.com/CommonPaper/CSA
+  DPA.md                          https://github.com/CommonPaper/DPA
+  design-partner-agreement.md     https://github.com/CommonPaper/Design-Partner-Agreement
+  Pilot-Agreement.md              https://github.com/CommonPaper/Pilot-Agreement
+  psa.md                          https://github.com/CommonPaper/PSA
+  Partnership-Agreement.md        https://github.com/CommonPaper/Partnership-Agreement
+  BAA.md                          https://github.com/CommonPaper/BAA
+  sla.md                          https://github.com/CommonPaper/SLA
+  Software-License-Agreement.md   https://github.com/CommonPaper/Software-License-Agreement
+  AI-Addendum.md                  https://github.com/CommonPaper/AI-Addendum
+
+Under CC BY 4.0 you are free to share and adapt these templates for any
+purpose, including commercially, provided you give appropriate credit to
+Common Paper, link to the license, and indicate if changes were made.
+
+Documents that Prelegal generates from these templates are adaptations and
+must carry the same attribution, for example:
+
+  "Based on the Common Paper [Agreement Name], used under CC BY 4.0
+  (https://creativecommons.org/licenses/by/4.0/). Changes may have been made."
+
+Common Paper does not endorse Prelegal or any document generated from these
+templates. These templates are not legal advice.
+
+This license applies only to the contents of this directory. The rest of the
+Prelegal project is covered by the LICENSE file in the repository root.
