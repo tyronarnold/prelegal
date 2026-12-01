@@ -58,9 +58,13 @@ function TermChoice<T extends string>(props: {
           aria-label={`${props.title}: number of years`}
           className={`${inputBase} w-20`}
           value={Number.isNaN(props.years) ? "" : props.years}
-          // Editing the number also chooses this option, so the box is never a dead end.
-          onFocus={selectYears}
-          onChange={(e) => props.onYearsChange(e.target.valueAsNumber)}
+          // Clicking or editing the number chooses this option, so the box is never a dead end.
+          // Focus alone does not, so tabbing through the form keeps the user's choice.
+          onClick={selectYears}
+          onChange={(e) => {
+            props.onYearsChange(e.target.valueAsNumber);
+            selectYears();
+          }}
         />
         <label htmlFor={yearsId}>year(s) from the effective date</label>
       </div>

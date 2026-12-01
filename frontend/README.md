@@ -28,5 +28,5 @@ The agreement text comes from the Common Paper templates in the repository's [`t
 
 ## Known limitations
 
-- The PDF uses the built-in Times font, which only covers Western European characters. Text in other scripts will not display correctly in the PDF.
+- The PDF uses Noto Serif (bundled in `public/fonts`, SIL Open Font License), which covers Latin, Greek and Cyrillic scripts. Characters it can't show, such as Chinese, Japanese or emoji, are listed in a warning above the preview and are missing from the PDF.
 - Signature and date lines are left blank for the parties to sign.

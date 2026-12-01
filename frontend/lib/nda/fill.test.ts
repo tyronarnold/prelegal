@@ -52,6 +52,13 @@ describe("formatDate", () => {
     expect(formatDate("")).toBe("");
     expect(formatDate("30/11/2026")).toBe("");
   });
+
+  it("rejects impossible dates instead of rolling them over", () => {
+    expect(formatDate("2026-02-31")).toBe("");
+    expect(formatDate("2026-13-01")).toBe("");
+    expect(formatDate("2026-00-10")).toBe("");
+    expect(formatDate("2028-02-29")).toBe("February 29, 2028");
+  });
 });
 
 describe("formatYears", () => {
@@ -156,5 +163,45 @@ describe("buildNdaDocument", () => {
     const doc = buildNdaDocument(templates, completeForm());
     expect(doc.termsTitle).toBe("Standard Terms");
     expect(doc.clauses).toBe(templates.standardTerms.clauses);
+  });
+});
+
+describe("blank handling", () => {
+  it("treats whitespace-only answers as blank", () => {
+    const doc = buildNdaDocument(templates, { ...completeForm(), purpose: "   ", governingLaw: "\n\t" });
+    expect(countBlanks(doc)).toBe(2);
+    expect(section(doc, "Purpose")[0]).toMatch(/^\[/);
+  });
+
+  it("leaves a term blank when the number of years is invalid", () => {
+    for (const years of [Number.NaN, 0, 100, 2.5]) {
+      const doc = buildNdaDocument(templates, { ...completeForm(), mndaTermYears: years });
+      expect(countBlanks(doc)).toBe(1);
+      expect(section(doc, "MNDA Term")).toEqual(["Expires [1 year(s)] from Effective Date."]);
+    }
+  });
+
+  it("ignores the years when an open-ended term is chosen", () => {
+    const doc = buildNdaDocument(templates, {
+      ...completeForm(),
+      mndaTerm: "untilTerminated",
+      mndaTermYears: Number.NaN,
+    });
+    expect(countBlanks(doc)).toBe(0);
+  });
+});
+
+describe("pdfFileName edge cases", () => {
+  it("uses only the companies that are filled in", () => {
+    const data = completeForm();
+    data.parties[1].company = "";
+    expect(pdfFileName(data)).toBe("Mutual-NDA-Acme-Inc.pdf");
+  });
+
+  it("drops characters that are unsafe in file names", () => {
+    const data = completeForm();
+    data.parties[0].company = "  A/B: C*?  ";
+    data.parties[1].company = "!!!";
+    expect(pdfFileName(data)).toBe("Mutual-NDA-A-B-C.pdf");
   });
 });

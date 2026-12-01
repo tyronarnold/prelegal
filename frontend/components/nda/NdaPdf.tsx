@@ -1,26 +1,42 @@
-import { Document, Link, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
+import { Document, Font, Link, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
+import { PDF_FONT } from "@/lib/nda/pdfFont";
 import type { NdaDocument, Paragraph } from "@/lib/nda/types";
+
+let fontRegistered = false;
+
+/**
+ * Registers the PDF font. Call it once before rendering. `locate` turns a font file name into
+ * an absolute URL in the browser, or a file path on the server.
+ */
+export function registerPdfFont(locate: (file: string) => string) {
+  if (fontRegistered) return;
+  Font.register({
+    family: PDF_FONT.family,
+    fonts: [{ src: locate(PDF_FONT.regular) }, { src: locate(PDF_FONT.bold), fontWeight: "bold" }],
+  });
+  fontRegistered = true;
+}
 
 const styles = StyleSheet.create({
   page: {
     paddingTop: 54,
     paddingBottom: 60,
     paddingHorizontal: 60,
-    fontFamily: "Times-Roman",
-    fontSize: 10.5,
+    fontFamily: PDF_FONT.family,
+    fontSize: 10,
     lineHeight: 1.4,
     color: "#18181b",
   },
-  title: { fontSize: 16, fontFamily: "Times-Bold", textAlign: "center", marginBottom: 12 },
+  title: { fontSize: 16, fontWeight: "bold", textAlign: "center", marginBottom: 12 },
   paragraph: { marginBottom: 8 },
-  heading: { fontFamily: "Times-Bold", marginTop: 4 },
+  heading: { fontWeight: "bold", marginTop: 4 },
   hint: { fontSize: 9, color: "#71717a" },
-  bold: { fontFamily: "Times-Bold" },
+  bold: { fontWeight: "bold" },
   link: { color: "#18181b" },
   table: { marginTop: 4, borderTopWidth: 1, borderLeftWidth: 1, borderColor: "#a1a1aa" },
   row: { flexDirection: "row" },
   cell: { borderRightWidth: 1, borderBottomWidth: 1, borderColor: "#a1a1aa", padding: 5, minHeight: 26 },
-  labelCell: { width: "26%", fontFamily: "Times-Bold" },
+  labelCell: { width: "26%", fontWeight: "bold" },
   valueCell: { width: "37%" },
   small: { fontSize: 8.5, color: "#52525b", marginTop: 10 },
   clause: { flexDirection: "row", marginBottom: 7 },

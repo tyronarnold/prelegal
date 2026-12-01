@@ -1,8 +1,9 @@
 import { NdaCreator } from "@/components/nda/NdaCreator";
-import { loadNdaTemplates } from "@/lib/nda/load";
+import { loadNdaTemplates, loadPdfFontCoverage } from "@/lib/nda/load";
 
-// Read once when the page is prerendered; the templates do not change per request.
+// Read once when the page is prerendered; the templates and font do not change per request.
 const templates = loadNdaTemplates();
+const fontCoverage = loadPdfFontCoverage();
 
 export default function Home() {
   return (
@@ -15,7 +16,7 @@ export default function Home() {
           and you can download the completed document as a PDF.
         </p>
       </header>
-      <NdaCreator templates={templates} />
+      <NdaCreator templates={templates} fontCoverage={fontCoverage} />
     </main>
   );
 }
