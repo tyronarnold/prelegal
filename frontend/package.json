@@ -11,12 +11,14 @@
   },
   "dependencies": {
     "@react-pdf/renderer": "4.9.2",
+    "fontkit": "3.0.0",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
+    "@types/fontkit": "^2.0.9",
     "@types/node": "^24.19.4",
     "@types/react": "^19",
     "@types/react-dom": "^19",

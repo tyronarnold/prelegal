@@ -2,6 +2,7 @@
 
 import { useState, useSyncExternalStore } from "react";
 import { buildNdaDocument, countBlanks, defaultFormData, pdfFileName } from "@/lib/nda/fill";
+import { unsupportedCharacters, type CodePointRanges } from "@/lib/nda/pdfFont";
 import type { NdaDocument, NdaFormData, NdaTemplates, PartyDetails } from "@/lib/nda/types";
 import { NdaForm } from "./NdaForm";
 import { NdaPreview } from "./NdaPreview";
@@ -21,7 +22,11 @@ function useToday(): string {
 
 async function downloadPdf(doc: NdaDocument, fileName: string) {
   // Loaded on demand: the PDF renderer is large and only needed for downloads.
-  const [{ pdf }, { NdaPdf }] = await Promise.all([import("@react-pdf/renderer"), import("./NdaPdf")]);
+  const [{ pdf }, { NdaPdf, registerPdfFont }] = await Promise.all([
+    import("@react-pdf/renderer"),
+    import("./NdaPdf"),
+  ]);
+  registerPdfFont((file) => new URL(`/fonts/${file}`, window.location.href).href);
   const blob = await pdf(<NdaPdf doc={doc} />).toBlob();
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
@@ -32,7 +37,14 @@ async function downloadPdf(doc: NdaDocument, fileName: string) {
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
-export function NdaCreator({ templates }: { templates: NdaTemplates }) {
+export function NdaCreator({
+  templates,
+  fontCoverage,
+}: {
+  templates: NdaTemplates;
+  /** The characters the PDF font can show. */
+  fontCoverage: CodePointRanges;
+}) {
   const [form, setForm] = useState(() => defaultFormData(templates));
   const [status, setStatus] = useState<"idle" | "working" | "error">("idle");
   const today = useToday();
@@ -41,6 +53,7 @@ export function NdaCreator({ templates }: { templates: NdaTemplates }) {
   const data: NdaFormData = { ...form, effectiveDate: form.effectiveDate || today };
   const doc = buildNdaDocument(templates, data);
   const blanks = countBlanks(doc);
+  const unsupported = unsupportedCharacters(data, fontCoverage);
 
   const update = (patch: Partial<NdaFormData>) => setForm((prev) => ({ ...prev, ...patch }));
   const updateParty = (index: 0 | 1, patch: Partial<PartyDetails>) =>
@@ -80,6 +93,14 @@ export function NdaCreator({ templates }: { templates: NdaTemplates }) {
           >
             {status === "working" ? "Preparing PDF…" : "Download PDF"}
           </button>
+        </div>
+        <div aria-live="polite">
+          {unsupported.length > 0 && (
+            <p className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
+              The PDF can&apos;t show these characters, so they will be missing from the download:{" "}
+              <span className="font-medium">{unsupported.join(" ")}</span>
+            </p>
+          )}
         </div>
         {status === "error" && (
           <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
