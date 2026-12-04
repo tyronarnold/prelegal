@@ -1,5 +1,3 @@
-import type { NdaFormData } from "./types";
-
 /** The PDF's font, served from public/fonts. Noto Serif covers Latin, Greek and Cyrillic scripts. */
 export const PDF_FONT = {
   family: "Noto Serif",
@@ -30,17 +28,9 @@ function inRanges(codePoint: number, ranges: CodePointRanges): boolean {
  * without repeats. Each is a whole user-perceived character, so an emoji is reported once.
  * Whitespace is ignored because the PDF layout handles it rather than the font.
  */
-export function unsupportedCharacters(data: NdaFormData, supported: CodePointRanges): string[] {
-  const text = [
-    data.purpose,
-    data.governingLaw,
-    data.jurisdiction,
-    data.modifications,
-    ...data.parties.flatMap((party) => [party.name, party.title, party.company, party.noticeAddress]),
-  ].join(" ");
-
+export function unsupportedCharacters(answers: readonly string[], supported: CodePointRanges): string[] {
   const unsupported = new Set<string>();
-  for (const { segment } of new Intl.Segmenter().segment(text)) {
+  for (const { segment } of new Intl.Segmenter().segment(answers.join(" "))) {
     const missing = [...segment].some(
       (char) => !/\s/.test(char) && !inRanges(char.codePointAt(0)!, supported),
     );

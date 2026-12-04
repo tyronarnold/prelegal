@@ -5,7 +5,7 @@ import os
 import pytest
 
 from app.config import get_settings
-from tests.helpers import blank_nda_fields
+from tests.helpers import blank_nda_fields, initial_state
 
 # Load the project's .env (for OPENROUTER_API_KEY) before deciding whether to skip.
 get_settings()
@@ -16,61 +16,91 @@ pytestmark = [
 ]
 
 
-def test_the_assistant_fills_in_fields_from_the_conversation(client):
+def chat(client, messages: list[dict], state: dict) -> dict:
+    response = client.post(
+        "/api/chat", json={"messages": messages, "state": state, "today": "2026-12-04"}
+    )
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["reply"].strip()
+    return body
+
+
+def say(text: str) -> list[dict]:
+    return [{"role": "user", "content": text}]
+
+
+def test_the_assistant_chooses_a_document_and_records_its_parties(client):
+    body = chat(
+        client,
+        say("I need a cloud services agreement. Acme Inc is the customer and CloudCo LLC is the provider."),
+        initial_state(),
+    )
+
+    state = body["state"]
+    assert state["documentId"] == "csa"
+    assert [party["company"] for party in state["terms"]["parties"]] == ["Acme Inc", "CloudCo LLC"]
+
+
+def test_the_assistant_offers_the_closest_document_for_an_unsupported_one(client):
+    body = chat(client, say("Can you draft an employment contract for a new hire?"), initial_state())
+
+    assert body["state"] == initial_state()  # nothing is chosen until the user agrees
+    reply = body["reply"].lower()
+    assert "employment" in reply
+    assert any(name in reply for name in ("professional services", "consulting", "psa"))
+
+
+def test_the_assistant_fills_key_terms_of_the_chosen_document(client):
+    state = initial_state(documentId="pilot")
+    state["terms"]["parties"][0]["company"] = "Acme Inc"
+    state["terms"]["parties"][1]["company"] = "Beta LLC"
+    message = "The pilot runs for 90 days, liability is capped at $50,000, and Delaware law applies."
+
+    values = chat(client, say(message), state)["state"]["terms"]["values"]
+
+    assert "90" in values["pilotPeriod"]
+    assert "50,000" in values["generalCapAmount"]
+    assert "Delaware" in values["governingLaw"]
+
+
+def test_the_assistant_fills_in_nda_fields_from_the_conversation(client):
     message = (
         "The NDA is between Acme Corp and Beta LLC. Jane Smith, CEO, signs for Acme. "
         "It should last 2 years, and Delaware law applies."
     )
 
-    response = client.post(
-        "/api/chat",
-        json={
-            "messages": [{"role": "user", "content": message}],
-            "fields": blank_nda_fields(),
-            "today": "2026-12-04",
-        },
-    )
+    nda = chat(client, say(message), initial_state(documentId="mutual-nda"))["state"]["nda"]
 
-    assert response.status_code == 200, response.text
-    body = response.json()
-    fields = body["fields"]
-    assert body["reply"].strip()
-    assert "Delaware" in fields["governingLaw"]
-    assert fields["mndaTermYears"] == 2
-    assert fields["parties"][0]["company"] == "Acme Corp"
-    assert fields["parties"][0]["name"] == "Jane Smith"
-    assert fields["parties"][1]["company"] == "Beta LLC"
+    assert "Delaware" in nda["governingLaw"]
+    assert nda["mndaTermYears"] == 2
+    assert nda["parties"][0]["company"] == "Acme Corp"
+    assert nda["parties"][0]["name"] == "Jane Smith"
+    assert nda["parties"][1]["company"] == "Beta LLC"
 
 
-def chat(client, messages: list[dict], fields: dict) -> dict:
-    response = client.post(
-        "/api/chat", json={"messages": messages, "fields": fields, "today": "2026-12-04"}
-    )
-    assert response.status_code == 200, response.text
-    return response.json()
-
-
-def test_the_assistant_applies_a_correction(client):
-    fields = blank_nda_fields() | {
-        "governingLaw": "Delaware",
-        "jurisdiction": "courts located in New Castle, DE",
-    }
+def test_the_assistant_switches_documents_and_carries_over_shared_details(client):
+    state = initial_state(documentId="mutual-nda")
+    state["nda"]["governingLaw"] = "Delaware"
+    state["nda"]["parties"][0]["company"] = "Acme Inc"
+    state["nda"]["parties"][1]["company"] = "Beta LLC"
     messages = [
-        {"role": "user", "content": "Delaware law, courts in New Castle, DE."},
-        {"role": "assistant", "content": "Got it: Delaware law, courts in New Castle, DE."},
-        {"role": "user", "content": "Actually, make it California law, courts in San Francisco, CA."},
+        {"role": "user", "content": "An NDA between Acme Inc and Beta LLC, under Delaware law."},
+        {"role": "assistant", "content": "Got it. What is the NDA for?"},
+        {"role": "user", "content": "Actually, Beta will pilot our product first. Let's do a pilot agreement instead."},
     ]
 
-    result = chat(client, messages, fields)["fields"]
+    new_state = chat(client, messages, state)["state"]
 
-    assert "California" in result["governingLaw"]
-    assert "San Francisco" in result["jurisdiction"]
+    assert new_state["documentId"] == "pilot"
+    assert new_state["terms"]["values"]["governingLaw"] == "Delaware"
+    assert {party["company"] for party in new_state["terms"]["parties"]} == {"Acme Inc", "Beta LLC"}
 
 
 def test_the_assistant_answers_legal_questions_without_changing_fields(client):
-    messages = [{"role": "user", "content": "What does a perpetual confidentiality term mean?"}]
+    state = initial_state(documentId="mutual-nda")
 
-    body = chat(client, messages, blank_nda_fields())
+    body = chat(client, say("What does a perpetual confidentiality term mean?"), state)
 
-    assert body["reply"].strip()
-    assert body["fields"] == blank_nda_fields()
+    assert body["state"] == state
+    assert body["state"]["nda"] == blank_nda_fields()

@@ -1,11 +1,11 @@
 /** A message in a chat with the AI assistant. */
 export type ChatMessage = { role: "user" | "assistant"; content: string };
 
-export type ChatTurn<Fields> = {
+export type ChatTurn<State> = {
   /** The assistant's reply. */
   reply: string;
-  /** The document's fields with the assistant's changes applied. */
-  fields: Fields;
+  /** The chat's state (the chosen document and its fields) with the assistant's changes applied. */
+  state: State;
 };
 
 /** A chat request that failed; `message` is safe to show the user. */
@@ -16,7 +16,7 @@ export const MAX_MESSAGE_LENGTH = 4000;
 
 /**
  * How many of the latest messages are sent: the backend accepts up to 100. Older details are not
- * lost, because the document's fields, sent with every message, already hold them.
+ * lost, because the state, sent with every message, already holds them.
  */
 export const MAX_MESSAGES_SENT = 99;
 
@@ -33,13 +33,13 @@ async function errorMessage(response: Response): Promise<string> {
 }
 
 /**
- * Sends the conversation (ending with the user's new message) and the document's current fields,
- * and returns the assistant's reply with the updated fields.
+ * Sends the conversation (ending with the user's new message) and the current state (the chosen
+ * document and its fields), and returns the assistant's reply with the updated state.
  */
-export async function sendChat<Fields>(
-  request: { messages: ChatMessage[]; fields: Fields; today: string },
+export async function sendChat<State>(
+  request: { messages: ChatMessage[]; state: State; today: string },
   fetchImpl: typeof fetch = fetch,
-): Promise<ChatTurn<Fields>> {
+): Promise<ChatTurn<State>> {
   let response: Response;
   try {
     response = await fetchImpl("/api/chat", {
@@ -60,9 +60,9 @@ export async function sendChat<Fields>(
     body === null ||
     !("reply" in body) ||
     typeof body.reply !== "string" ||
-    !("fields" in body)
+    !("state" in body)
   ) {
     throw new ChatError(GENERIC_ERROR);
   }
-  return { reply: body.reply, fields: body.fields as Fields };
+  return { reply: body.reply, state: body.state as State };
 }

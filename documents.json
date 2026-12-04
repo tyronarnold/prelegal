@@ -1,0 +1,187 @@
+{
+  "about": "The documents Prelegal can draft. Names, descriptions and attribution come from catalog.json (matched by template). For each document other than the Mutual NDA (which has its own Cover Page template): the two party roles, and the Key Terms the Standard Terms refer to, in the order the assistant asks for them. effectiveDate, governingLaw and chosenCourts are shared ids that carry over when the user switches documents; effectiveDate is the only date.",
+  "documents": [
+    {
+      "id": "mutual-nda",
+      "template": "templates/Mutual-NDA.md"
+    },
+    {
+      "id": "csa",
+      "template": "templates/CSA.md",
+      "parties": ["Customer", "Provider"],
+      "keyTerms": [
+        { "id": "effectiveDate", "label": "Effective Date", "description": "The date the agreement starts." },
+        { "id": "orderDate", "label": "Order Date", "description": "The date the order starts." },
+        { "id": "subscriptionPeriod", "label": "Subscription Period", "description": "How long the Customer may use the Cloud Service for each order, for example 12 months. It renews automatically unless a party gives notice." },
+        { "id": "nonRenewalNoticeDate", "label": "Non-Renewal Notice Date", "description": "How far before renewal a party must give notice not to renew, for example 30 days before the end of the Subscription Period." },
+        { "id": "technicalSupport", "label": "Technical Support", "description": "The support the Provider gives during the Subscription Period." },
+        { "id": "generalCapAmount", "label": "General Cap Amount", "description": "The most either party can be liable for under the agreement, as an amount or a multiple of fees." },
+        { "id": "providerCoveredClaims", "label": "Provider Covered Claims", "description": "The kinds of third-party claims the Provider will defend the Customer against." },
+        { "id": "customerCoveredClaims", "label": "Customer Covered Claims", "description": "The kinds of third-party claims the Customer will defend the Provider against." },
+        { "id": "dpa", "label": "DPA", "optional": true, "description": "The data processing agreement between the parties, if any." },
+        { "id": "governingLaw", "label": "Governing Law", "description": "The state or country whose laws govern the agreement." },
+        { "id": "chosenCourts", "label": "Chosen Courts", "description": "The courts that will hear disputes." }
+      ]
+    },
+    {
+      "id": "dpa",
+      "template": "templates/DPA.md",
+      "parties": ["Customer", "Provider"],
+      "keyTerms": [
+        { "id": "agreement", "label": "Agreement", "description": "The main agreement this DPA supplements, for example the Cloud Service Agreement dated March 1, 2026." },
+        { "id": "natureAndPurposeOfProcessing", "label": "Nature and Purpose of Processing", "description": "What the Provider does with the personal data and why." },
+        { "id": "categoriesOfPersonalData", "label": "Categories of Personal Data", "description": "The types of personal data processed, for example names and email addresses." },
+        { "id": "categoriesOfDataSubjects", "label": "Categories of Data Subjects", "description": "Whose personal data it is, for example the Customer's employees or end users." },
+        { "id": "specialCategoryData", "label": "Special Category Data", "optional": true, "description": "Any sensitive categories of personal data processed, such as health data, if any." },
+        { "id": "specialCategoryDataSafeguards", "label": "Special Category Data Restrictions or Safeguards", "optional": true, "description": "Extra restrictions or safeguards for special category data, if any." },
+        { "id": "frequencyOfTransfer", "label": "Frequency of Transfer", "description": "How often personal data is transferred, for example continuously while the service is used." },
+        { "id": "durationOfProcessing", "label": "Duration of Processing", "description": "How long the Provider processes the personal data, for example for the term of the Agreement." },
+        { "id": "approvedSubprocessors", "label": "Approved Subprocessors", "description": "The subprocessors the Provider may use: who they are, where they are and what they do." },
+        { "id": "securityPolicy", "label": "Security Policy", "description": "The security standards the Provider is audited against, for example SOC 2 Type II." },
+        { "id": "providerSecurityContact", "label": "Provider Security Contact", "description": "Who receives security and audit requests at the Provider, for example an email address." },
+        { "id": "governingMemberState", "label": "Governing Member State", "description": "The EU member state whose laws and courts govern the EEA Standard Contractual Clauses." }
+      ]
+    },
+    {
+      "id": "design-partner",
+      "template": "templates/design-partner-agreement.md",
+      "parties": ["Partner", "Provider"],
+      "keyTerms": [
+        { "id": "effectiveDate", "label": "Effective Date", "description": "The date the agreement starts." },
+        { "id": "term", "label": "Term", "description": "How long the Partner has early access to the product, for example 6 months." },
+        { "id": "program", "label": "Program", "description": "The design partner program: the product in development and what the Partner takes part in." },
+        { "id": "fees", "label": "Fees", "optional": true, "description": "What the Partner pays the Provider, if anything." },
+        { "id": "governingLaw", "label": "Governing Law", "description": "The state or country whose laws govern the agreement." },
+        { "id": "chosenCourts", "label": "Chosen Courts", "description": "The courts that will hear disputes." }
+      ]
+    },
+    {
+      "id": "pilot",
+      "template": "templates/Pilot-Agreement.md",
+      "parties": ["Customer", "Provider"],
+      "keyTerms": [
+        { "id": "effectiveDate", "label": "Effective Date", "description": "The date the agreement starts." },
+        { "id": "pilotPeriod", "label": "Pilot Period", "description": "How long the Customer may evaluate the product, for example 90 days." },
+        { "id": "generalCapAmount", "label": "General Cap Amount", "description": "The most either party can be liable for under the agreement." },
+        { "id": "governingLaw", "label": "Governing Law", "description": "The state or country whose laws govern the agreement." },
+        { "id": "chosenCourts", "label": "Chosen Courts", "description": "The courts that will hear disputes." }
+      ]
+    },
+    {
+      "id": "psa",
+      "template": "templates/psa.md",
+      "parties": ["Customer", "Provider"],
+      "keyTerms": [
+        { "id": "effectiveDate", "label": "Effective Date", "description": "The date the agreement starts." },
+        { "id": "deliverables", "label": "Deliverables", "description": "What the Provider will deliver under the Statement of Work." },
+        { "id": "sowTerm", "label": "SOW Term", "description": "How long the Statement of Work lasts." },
+        { "id": "fees", "label": "Fees", "description": "What the Customer pays for the services, for example a fixed fee or hourly rates." },
+        { "id": "paymentPeriod", "label": "Payment Period", "description": "How long the Customer has to pay each invoice, for example 30 days." },
+        { "id": "rejectionPeriod", "label": "Rejection Period", "description": "How long the Customer has to reject a Deliverable that does not meet the Statement of Work." },
+        { "id": "resubmissionPeriod", "label": "Resubmission Period", "description": "How long the Provider has to fix and resubmit a rejected Deliverable." },
+        { "id": "timeOfAssignment", "label": "Time of Assignment", "description": "When ownership of the Deliverables passes to the Customer, for example on payment." },
+        { "id": "customerObligations", "label": "Customer Obligations", "optional": true, "description": "What the Customer must provide or do, if anything." },
+        { "id": "customerPolicies", "label": "Customer Policies", "optional": true, "description": "Customer policies the Provider must follow, if any." },
+        { "id": "securityPolicy", "label": "Security Policy", "optional": true, "description": "Security standards the Provider must meet, if any." },
+        { "id": "dpa", "label": "DPA", "optional": true, "description": "The data processing agreement between the parties, if any." },
+        { "id": "insuranceMinimums", "label": "Insurance Minimums", "optional": true, "description": "The minimum insurance each party must carry, if any." },
+        { "id": "additionalWarranties", "label": "Additional Warranties", "optional": true, "description": "Any warranties beyond the standard ones." },
+        { "id": "generalCapAmount", "label": "General Cap Amount", "description": "The most either party can be liable for under the agreement, as an amount or a multiple of fees." },
+        { "id": "increasedClaims", "label": "Increased Claims", "optional": true, "description": "Kinds of claims subject to a higher liability cap, if any." },
+        { "id": "increasedCapAmount", "label": "Increased Cap Amount", "optional": true, "description": "The higher cap for Increased Claims, if there are any." },
+        { "id": "unlimitedClaims", "label": "Unlimited Claims", "optional": true, "description": "Kinds of claims with no liability cap, if any." },
+        { "id": "providerCoveredClaims", "label": "Provider Covered Claims", "description": "The kinds of third-party claims the Provider will defend the Customer against." },
+        { "id": "customerCoveredClaims", "label": "Customer Covered Claims", "description": "The kinds of third-party claims the Customer will defend the Provider against." },
+        { "id": "governingLaw", "label": "Governing Law", "description": "The state or country whose laws govern the agreement." },
+        { "id": "chosenCourts", "label": "Chosen Courts", "description": "The courts that will hear disputes." }
+      ]
+    },
+    {
+      "id": "partnership",
+      "template": "templates/Partnership-Agreement.md",
+      "parties": ["Company", "Partner"],
+      "keyTerms": [
+        { "id": "effectiveDate", "label": "Effective Date", "description": "The date the agreement starts." },
+        { "id": "endDate", "label": "End Date", "description": "The date the partnership ends." },
+        { "id": "obligations", "label": "Obligations", "description": "What each party will do under the partnership." },
+        { "id": "paymentProcess", "label": "Payment Process", "optional": true, "description": "How fees are billed and paid, if the Obligations include fees." },
+        { "id": "paymentSchedule", "label": "Payment Schedule", "optional": true, "description": "When fees are paid, if the Obligations include fees." },
+        { "id": "territory", "label": "Territory", "description": "Where each party may use the other's brand, for example the United States." },
+        { "id": "brandGuidelines", "label": "Brand Guidelines", "optional": true, "description": "Rules for using each party's brand, if any." },
+        { "id": "dpa", "label": "DPA", "optional": true, "description": "The data processing agreement between the parties, if any." },
+        { "id": "additionalWarranties", "label": "Additional Warranties", "optional": true, "description": "Any warranties beyond the standard ones." },
+        { "id": "generalCapAmount", "label": "General Cap Amount", "description": "The most either party can be liable for under the agreement." },
+        { "id": "increasedClaims", "label": "Increased Claims", "optional": true, "description": "Kinds of claims subject to a higher liability cap, if any." },
+        { "id": "increasedCapAmount", "label": "Increased Cap Amount", "optional": true, "description": "The higher cap for Increased Claims, if there are any." },
+        { "id": "unlimitedClaims", "label": "Unlimited Claims", "optional": true, "description": "Kinds of claims with no liability cap, if any." },
+        { "id": "companyCoveredClaims", "label": "Company Covered Claims", "description": "The kinds of third-party claims the Company will defend the Partner against." },
+        { "id": "partnerCoveredClaims", "label": "Partner Covered Claims", "description": "The kinds of third-party claims the Partner will defend the Company against." },
+        { "id": "governingLaw", "label": "Governing Law", "description": "The state or country whose laws govern the agreement." },
+        { "id": "chosenCourts", "label": "Chosen Courts", "description": "The courts that will hear disputes." }
+      ]
+    },
+    {
+      "id": "baa",
+      "template": "templates/BAA.md",
+      "parties": ["Company", "Provider"],
+      "keyTerms": [
+        { "id": "agreement", "label": "Agreement", "description": "The services agreement under which the Provider handles protected health information." },
+        { "id": "effectiveDate", "label": "BAA Effective Date", "description": "The date this BAA starts." },
+        { "id": "breachNotificationPeriod", "label": "Breach Notification Period", "description": "How soon the Provider must report a breach, for example within 5 business days." },
+        { "id": "limitations", "label": "Limitations", "optional": true, "description": "Limits on what the Provider may do with protected health information, such as offshoring or de-identifying it, if any." }
+      ]
+    },
+    {
+      "id": "sla",
+      "template": "templates/sla.md",
+      "parties": ["Customer", "Provider"],
+      "keyTerms": [
+        { "id": "agreement", "label": "Agreement", "description": "The cloud service agreement this SLA adds to." },
+        { "id": "subscriptionPeriod", "label": "Subscription Period", "description": "The subscription period the SLA applies to." },
+        { "id": "targetUptime", "label": "Target Uptime", "optional": true, "description": "The monthly availability the Provider aims for, for example 99.9%, if any." },
+        { "id": "uptimeCredit", "label": "Uptime Credit", "optional": true, "description": "The credit the Customer gets when uptime falls below target." },
+        { "id": "scheduledDowntime", "label": "Scheduled Downtime", "optional": true, "description": "Planned maintenance windows that do not count as downtime." },
+        { "id": "targetResponseTime", "label": "Target Response Time", "optional": true, "description": "How quickly the Provider aims to respond to support requests, if there is a target." },
+        { "id": "responseTimeCredit", "label": "Response Time Credit", "optional": true, "description": "The credit the Customer gets when a response is late." },
+        { "id": "supportChannel", "label": "Support Channel", "description": "Where the Customer sends support requests, for example an email address." }
+      ]
+    },
+    {
+      "id": "software-license",
+      "template": "templates/Software-License-Agreement.md",
+      "parties": ["Customer", "Provider"],
+      "keyTerms": [
+        { "id": "effectiveDate", "label": "Effective Date", "description": "The date the agreement starts." },
+        { "id": "orderDate", "label": "Order Date", "description": "The date the order starts." },
+        { "id": "subscriptionPeriod", "label": "Subscription Period", "description": "How long the license lasts for each order, for example 12 months. It renews automatically unless a party gives notice." },
+        { "id": "nonRenewalNoticeDate", "label": "Non-Renewal Notice Date", "description": "How far before renewal a party must give notice not to renew." },
+        { "id": "permittedUses", "label": "Permitted Uses", "description": "What the Customer may use the software for." },
+        { "id": "licenseLimits", "label": "License Limits", "optional": true, "description": "Limits on use, such as a number of users or installations, if any." },
+        { "id": "paymentProcess", "label": "Payment Process", "description": "How fees are paid, for example by invoice or automatic card payment." },
+        { "id": "warrantyPeriod", "label": "Warranty Period", "description": "How long the Provider warrants the software will work as documented, for example 90 days." },
+        { "id": "deletionProcedure", "label": "Deletion Procedure", "description": "How the Customer removes the software when the license ends." },
+        { "id": "additionalWarranties", "label": "Additional Warranties", "optional": true, "description": "Any warranties beyond the standard ones." },
+        { "id": "generalCapAmount", "label": "General Cap Amount", "description": "The most either party can be liable for under the agreement, as an amount or a multiple of fees." },
+        { "id": "increasedClaims", "label": "Increased Claims", "optional": true, "description": "Kinds of claims subject to a higher liability cap, if any." },
+        { "id": "increasedCapAmount", "label": "Increased Cap Amount", "optional": true, "description": "The higher cap for Increased Claims, if there are any." },
+        { "id": "unlimitedClaims", "label": "Unlimited Claims", "optional": true, "description": "Kinds of claims with no liability cap, if any." },
+        { "id": "providerCoveredClaims", "label": "Provider Covered Claims", "description": "The kinds of third-party claims the Provider will defend the Customer against." },
+        { "id": "customerCoveredClaims", "label": "Customer Covered Claims", "description": "The kinds of third-party claims the Customer will defend the Provider against." },
+        { "id": "governingLaw", "label": "Governing Law", "description": "The state or country whose laws govern the agreement." },
+        { "id": "chosenCourts", "label": "Chosen Courts", "description": "The courts that will hear disputes." }
+      ]
+    },
+    {
+      "id": "ai-addendum",
+      "template": "templates/AI-Addendum.md",
+      "parties": ["Customer", "Provider"],
+      "keyTerms": [
+        { "id": "agreement", "label": "Agreement", "description": "The agreement this AI Addendum adds to." },
+        { "id": "trainingData", "label": "Training Data", "optional": true, "description": "Customer data the Provider may use to train AI models. If none, the Provider may not train on the Customer's data." },
+        { "id": "trainingPurposes", "label": "Training Purposes", "optional": true, "description": "What the Provider may train models for, if training is allowed." },
+        { "id": "trainingRestrictions", "label": "Training Restrictions", "optional": true, "description": "Limits on training, if training is allowed." },
+        { "id": "improvementRestrictions", "label": "Improvement Restrictions", "optional": true, "description": "Limits on using the Customer's inputs and outputs to improve the AI services without training, if any." }
+      ]
+    }
+  ]
+}

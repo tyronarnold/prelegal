@@ -1,15 +1,6 @@
-from datetime import date
-
-from app.documents.nda import (
-    MAX_TEXT_LENGTH,
-    NdaFields,
-    NdaUpdate,
-    PartyFields,
-    PartyUpdate,
-    apply_update,
-    build_messages,
-)
-from tests.helpers import blank_nda_fields
+from app.documents.common import MAX_TEXT_LENGTH, PartyFields, PartyUpdate
+from app.documents.nda import NdaFields, NdaUpdate, apply_update
+from tests.helpers import blank_nda_fields, unchanged
 
 
 def blank_fields() -> NdaFields:
@@ -17,12 +8,11 @@ def blank_fields() -> NdaFields:
 
 
 def update(**changes) -> NdaUpdate:
-    """An update that leaves everything unchanged apart from `changes`."""
-    return NdaUpdate(**{name: None for name in NdaUpdate.model_fields} | changes)
+    return unchanged(NdaUpdate, **changes)
 
 
 def party_update(**changes) -> PartyUpdate:
-    return PartyUpdate(**{name: None for name in PartyUpdate.model_fields} | changes)
+    return unchanged(PartyUpdate, **changes)
 
 
 def test_an_empty_update_changes_nothing():
@@ -98,27 +88,3 @@ def test_only_real_iso_dates_are_accepted_as_the_effective_date():
 
     dated = blank_fields().model_copy(update={"effectiveDate": "2027-01-15"})
     assert apply_update(dated, update(effectiveDate="")).effectiveDate == ""
-
-
-def test_build_messages_puts_instructions_today_and_fields_before_the_chat():
-    history = [
-        {"role": "user", "content": "Hi"},
-        {"role": "assistant", "content": "Who are the parties?"},
-        {"role": "user", "content": "Acme and Beta"},
-    ]
-    fields = blank_fields().model_copy(update={"governingLaw": "Delaware"})
-
-    messages = build_messages(history, fields, date(2026, 12, 4))
-
-    assert messages[0]["role"] == "system"
-    assert "2026-12-04" in messages[0]["content"]
-    assert '"governingLaw": "Delaware"' in messages[0]["content"]
-    assert "1 to 99" in messages[0]["content"]
-    assert messages[1:] == history
-
-
-def test_every_update_field_is_required_for_structured_outputs():
-    # Strict Structured Outputs reject schemas with optional properties.
-    for model in (NdaUpdate, PartyUpdate):
-        schema = model.model_json_schema()
-        assert set(schema["required"]) == set(schema["properties"])

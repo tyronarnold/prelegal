@@ -60,17 +60,17 @@ Backend available at http://localhost:8000
 
 ## Implementation status
 
-Done (PL-2 to PL-5):
+Done (PL-2 to PL-6):
 
-- **Templates**: Common Paper templates in templates/, listed in catalog.json.
-- **Mutual NDA Creator**: AI chat on the left, live preview and PDF download on the right (frontend/components/nda, frontend/lib/nda). The only document type so far. Templates are read at build time by the server component in `app/(app)/page.tsx`.
-- **AI chat**: `POST /api/chat` (backend/app/routers/chat.py) is stateless: the browser sends the conversation, the current fields and today's date; the LLM returns a reply plus only the fields that changed (Structured Outputs), which `documents/nda.py` validates and merges before returning the full field set. `app/llm.py` is the only code that calls LiteLLM; tests replace it via the `get_completer` dependency. The frontend uses a generic `components/chat/ChatPanel` and `lib/chat/api.ts` (`sendChat`). The chat lives in memory, so a refresh starts over.
+- **Templates**: Common Paper templates in templates/, listed in catalog.json. `documents.json` (project root) lists the 11 documents Prelegal drafts (every catalog entry except the NDA Cover Page): for each, its template, two party roles and Key Terms (id, label, description, optional). The frontend build and the backend both read it with catalog.json; Docker copies both into each stage.
+- **Legal Document Creator**: AI chat on the left; until a document is chosen the right pane lists the documents, then it shows the live preview and PDF download (frontend/components/document, frontend/lib/document). The Mutual NDA keeps its own Cover Page template and typed fields (frontend/lib/nda); every other document gets a generated Key Terms cover page (`lib/document/keyTerms.ts`) followed by its Standard Terms, parsed into nested clauses that keep the template's numbers (`lib/document/parseTerms.ts`). Everything is read at build time by the server component in `app/(app)/page.tsx`.
+- **AI chat**: `POST /api/chat` (backend/app/routers/chat.py) is stateless: the browser sends the conversation, the state (`documentId`, the NDA's fields, and the other document's `terms`: Key Term values by id plus two parties) and today's date. One Structured Outputs reply (`ChatReply` in `documents/conversation.py`) can choose or switch the document and record fields; document and Key Term ids are fixed enums. `conversation.py` applies it: on a switch the parties, effective date, governing law and courts carry over; `nda.py` and `terms.py` validate and merge. `documents/prompt.py` builds the instructions (catalog, unsupported-document handling, the chosen document's fields); `registry.py` loads documents.json. `app/llm.py` is the only code that calls LiteLLM; tests replace it via the `get_completer` dependency. The frontend uses a generic `components/chat/ChatPanel` and `lib/chat/api.ts` (`sendChat`). The chat lives in memory, so a refresh starts over.
 - **Backend**: FastAPI in backend/app (`create_app()` factory in main.py, settings in config.py, SQLite in db.py, routers in routers/). On startup it recreates the database with a `users` table (id, email unique case-insensitive, password_hash, created_at). Endpoints: `GET /api/health` and `POST /api/chat`. Unknown `/api/*` paths return JSON 404; the static frontend is mounted last at `/`.
 - **Fake login**: `/login/` accepts any non-empty email and password; only the email is kept in localStorage. `SessionGate` guards the `(app)` and `(auth)` route groups. All session access goes through `lib/auth/session.ts` and `useSession`, so real auth replaces only those.
 - **Docker**: multi-stage Dockerfile (node:24-slim builds the frontend, python:3.12-slim + uv runs the backend) and docker-compose.yml (port 8000, optional .env, healthcheck, no volume). The six scripts in scripts/ run `docker compose up --build --detach --wait` / `docker compose down`.
 - **Tests**: backend pytest (`cd backend && uv run pytest`; tests that call the real LLM run only with `uv run pytest -m live`), frontend vitest (`cd frontend && npm test`). The brand colours are Tailwind tokens (`brand-yellow`, `brand-blue`, `brand-purple`, `brand-navy`, `brand-gray`) in globals.css.
 
-Not built yet: real sign up and sign in (no auth endpoints, so `/api/chat` is open), AI chat for the other document types, and document persistence.
+Not built yet: real sign up and sign in (no auth endpoints, so `/api/chat` is open) and document persistence.
 
 Notes:
 

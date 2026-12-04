@@ -24,6 +24,7 @@ The container reads settings such as `OPENROUTER_API_KEY` from a `.env` file in 
 - `frontend/` – Next.js app, exported as static files (`npm run build` writes them to `frontend/out`).
 - `backend/` – FastAPI app (a [uv](https://docs.astral.sh/uv/) project) that serves the API under `/api` and the exported frontend at every other path.
 - `templates/` – the Common Paper agreement templates, listed in `catalog.json`.
+- `documents.json` – the documents Prelegal can draft: for each, its two party roles and the Key Terms the assistant asks for. The frontend build and the backend both read it.
 - `scripts/` – start and stop scripts.
 
 ## Development

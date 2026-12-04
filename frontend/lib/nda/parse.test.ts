@@ -1,30 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { loadNdaTemplates } from "./load";
-import { parseCoverPage, parseInline, parseStandardTerms } from "./parse";
-
-describe("parseInline", () => {
-  it("splits bold, term references, links, placeholders and plain text", () => {
-    expect(
-      parseInline(
-        'See **MNDA** for the <span class="coverpage_link">Purpose</span>, [v1](https://x.test) and [1 year(s)].',
-      ),
-    ).toEqual([
-      { kind: "text", text: "See " },
-      { kind: "bold", text: "MNDA" },
-      { kind: "text", text: " for the " },
-      { kind: "term", text: "Purpose" },
-      { kind: "text", text: ", " },
-      { kind: "link", text: "v1", href: "https://x.test" },
-      { kind: "text", text: " and " },
-      { kind: "field", text: "", placeholder: "1 year(s)" },
-      { kind: "text", text: "." },
-    ]);
-  });
-
-  it("returns plain text unchanged", () => {
-    expect(parseInline("No markup here.")).toEqual([{ kind: "text", text: "No markup here." }]);
-  });
-});
+import { loadNdaTemplates } from "@/lib/document/load";
+import { parseCoverPage } from "./parse";
 
 describe("Mutual NDA templates in templates/", () => {
   const { coverPage, standardTerms } = loadNdaTemplates();
@@ -59,16 +35,17 @@ describe("Mutual NDA templates in templates/", () => {
     expect(coverPage.footer.some((run) => run.kind === "link")).toBe(true);
   });
 
-  it("parses all 11 Standard Terms clauses", () => {
+  it("parses all 11 Standard Terms clauses and the footer", () => {
     expect(standardTerms.title).toBe("Standard Terms");
-    expect(standardTerms.clauses).toHaveLength(11);
-    expect(standardTerms.clauses[0][0]).toEqual({ kind: "bold", text: "Introduction" });
-    expect(standardTerms.clauses[8].filter((run) => run.kind === "term").map((run) => run.text)).toEqual([
-      "Governing Law",
-      "Governing Law",
-      "Jurisdiction",
-      "Jurisdiction",
-    ]);
+    expect(standardTerms.clauses.map((clause) => clause.label)).toEqual(
+      Array.from({ length: 11 }, (_, i) => `${i + 1}.`),
+    );
+    expect(standardTerms.clauses[0].text[0]).toEqual({ kind: "bold", text: "Introduction" });
+    expect(standardTerms.clauses[0].title).toBeUndefined();
+    expect(
+      standardTerms.clauses[8].text.filter((run) => run.kind === "term").map((run) => run.text),
+    ).toEqual(["Governing Law", "Governing Law", "Jurisdiction", "Jurisdiction"]);
+    expect(standardTerms.footer?.some((run) => run.kind === "link")).toBe(true);
   });
 });
 
@@ -130,19 +107,5 @@ describe("parseCoverPage with inline fixtures", () => {
     expect(() => parseCoverPage(without("# "))).toThrow("missing its title");
     expect(() => parseCoverPage(without("By signing"))).toThrow("missing its signing statement");
     expect(() => parseCoverPage(without("|"))).toThrow("missing its signature table");
-  });
-});
-
-describe("parseStandardTerms with inline fixtures", () => {
-  it("parses numbered clauses and the footer", () => {
-    const terms = parseStandardTerms("# Terms\n\n1. **One.** First.\n2. Second.\n\nFooter.");
-    expect(terms.title).toBe("Terms");
-    expect(terms.clauses).toHaveLength(2);
-    expect(terms.clauses[1]).toEqual([{ kind: "text", text: "Second." }]);
-    expect(terms.footer).toEqual([{ kind: "text", text: "Footer." }]);
-  });
-
-  it("throws when there are no clauses", () => {
-    expect(() => parseStandardTerms("# Terms\n\nFooter.")).toThrow("has no clauses");
   });
 });
