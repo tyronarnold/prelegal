@@ -78,3 +78,6 @@ Notes:
 - The static export cannot proxy `/api` under `next dev` (port 3000), so test anything that calls the backend, such as the chat, through the backend on port 8000 (the scripts or `uv run uvicorn app.main:app`).
 - Merge PRs with the `gh` CLI: the GitHub MCP token cannot merge (it returns 403).
 - Branches are `feature/PL-<n>-<slug>`; commit subjects end with the Jira key, e.g. "... (PL-4)".
+- To add or change a document, edit documents.json; no code changes are needed. `test_registry.py` checks each Key Term label against its template, and `parseTerms.test.ts` parses every template and checks its internal "Section X.Y" references.
+- Chat replies are plain text: the assistant confirms what it recorded, then a blank line, then its next question (the user asked for this; `test_prompt.py` and the live tests check it). Reply style rules live in `documents/prompt.py`.
+- Every document's parsed template is built into the home page (365 KB, 68 KB gzipped). If it grows much more, load the chosen document's template on demand instead.
