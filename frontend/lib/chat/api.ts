@@ -1,3 +1,5 @@
+import { errorMessage } from "@/lib/api/http";
+
 /** A message in a chat with the AI assistant. */
 export type ChatMessage = { role: "user" | "assistant"; content: string };
 
@@ -23,15 +25,6 @@ export const MAX_MESSAGES_SENT = 99;
 const TIMEOUT_MS = 45_000;
 const GENERIC_ERROR = "The assistant could not reply. Please try again.";
 
-/** The backend's own explanation of a failure, when it gave one (its 502 and 503 do). */
-async function errorMessage(response: Response): Promise<string> {
-  const body: unknown = await response.json().catch(() => null);
-  if (typeof body === "object" && body !== null && "detail" in body && typeof body.detail === "string") {
-    return body.detail;
-  }
-  return GENERIC_ERROR;
-}
-
 /**
  * Sends the conversation (ending with the user's new message) and the current state (the chosen
  * document and its fields), and returns the assistant's reply with the updated state.
@@ -52,7 +45,8 @@ export async function sendChat<State>(
     throw new ChatError("Could not reach the assistant. Check your connection and try again.");
   }
 
-  if (!response.ok) throw new ChatError(await errorMessage(response));
+  // The backend explains its 502 and 503 failures; anything else gets the general message.
+  if (!response.ok) throw new ChatError(await errorMessage(response, GENERIC_ERROR));
 
   const body: unknown = await response.json().catch(() => null);
   if (

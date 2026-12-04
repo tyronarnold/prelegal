@@ -7,9 +7,10 @@ from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from app.auth import new_token_key
 from app.config import Settings, get_settings
 from app.db import reset_database
-from app.routers import chat, health
+from app.routers import auth, chat, documents, health
 
 logger = logging.getLogger(__name__)
 
@@ -17,6 +18,8 @@ logger = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     reset_database(app.state.settings.db_path)
+    # A new key with each new database, so no sign-in from before the restart still works (auth.py).
+    app.state.token_key = new_token_key()
     yield
 
 
@@ -26,6 +29,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.include_router(health.router)
     app.include_router(chat.router)
+    app.include_router(auth.router)
+    app.include_router(documents.router)
 
     # Unknown API paths answer with JSON rather than falling through to the frontend's 404 page.
     @app.api_route(

@@ -15,7 +15,7 @@ Prelegal runs in a single Docker container. With [Docker](https://docs.docker.co
 | Linux    | `scripts/start-linux.sh`       | `scripts/stop-linux.sh`       |
 | Windows  | `scripts\start-windows.ps1`    | `scripts\stop-windows.ps1`    |
 
-Then open http://localhost:8000. Sign in is a placeholder for now: any email address and password will do.
+Then open http://localhost:8000. You can draft a document straight away; create an account to save your documents and come back to them. The database starts empty each time the app starts, so accounts and saved documents last only until the next restart.
 
 The container reads settings such as `OPENROUTER_API_KEY` from a `.env` file in the project root, if there is one. Its SQLite database is created from scratch each time the container starts, so no data is kept between runs.
 
