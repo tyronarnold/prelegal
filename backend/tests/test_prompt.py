@@ -68,3 +68,7 @@ def test_optional_terms_are_marked_and_documents_without_a_date_skip_the_date_ru
 
     assert "- trainingData (Training Data, optional): " in prompt
     assert "effectiveDate, which is YYYY-MM-DD" not in prompt
+
+
+def test_asks_for_a_blank_line_before_the_next_question():
+    assert "leave a blank line (two newlines) and ask for the next missing detail" in system_prompt()

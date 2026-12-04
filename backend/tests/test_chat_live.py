@@ -57,8 +57,10 @@ def test_the_assistant_fills_key_terms_of_the_chosen_document(client):
     state["terms"]["parties"][1]["company"] = "Beta LLC"
     message = "The pilot runs for 90 days, liability is capped at $50,000, and Delaware law applies."
 
-    values = chat(client, say(message), state)["state"]["terms"]["values"]
+    body = chat(client, say(message), state)
+    values = body["state"]["terms"]["values"]
 
+    assert "\n\n" in body["reply"].strip()  # a blank line before the next question
     assert "90" in values["pilotPeriod"]
     assert "50,000" in values["generalCapAmount"]
     assert "Delaware" in values["governingLaw"]

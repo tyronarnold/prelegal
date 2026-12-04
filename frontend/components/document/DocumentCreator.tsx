@@ -17,7 +17,7 @@ const noSubscribe = () => () => {};
  * (GREETING_TOPIC in backend/app/documents/prompt.py).
  */
 const GREETING =
-  "Hi! I'll help you draft a legal agreement. Which legal document do you need? Tell me a " +
+  "Hi! I'll help you draft a legal agreement.\n\nWhich legal document do you need? Tell me a " +
   "little about what it's for, and I'll suggest the right one.";
 
 function todayIso(): string {
