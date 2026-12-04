@@ -3,11 +3,17 @@
 import { useState, useSyncExternalStore } from "react";
 import { buildNdaDocument, countBlanks, defaultFormData, pdfFileName } from "@/lib/nda/fill";
 import { unsupportedCharacters, type CodePointRanges } from "@/lib/nda/pdfFont";
-import type { NdaDocument, NdaFormData, NdaTemplates, PartyDetails } from "@/lib/nda/types";
-import { NdaForm } from "./NdaForm";
+import type { NdaDocument, NdaFormData, NdaTemplates } from "@/lib/nda/types";
+import { ChatPanel } from "@/components/chat/ChatPanel";
+import { sendChat, type ChatMessage } from "@/lib/chat/api";
 import { NdaPreview } from "./NdaPreview";
 
 const noSubscribe = () => () => {};
+
+/** The assistant's opening message; the backend's instructions assume it asked these questions. */
+const NDA_GREETING =
+  "Hi! I'll help you put together a Mutual Non-Disclosure Agreement. To start, what is the " +
+  "NDA for, and who are the two parties?";
 
 function todayIso(): string {
   const now = new Date();
@@ -55,13 +61,13 @@ export function NdaCreator({
   const blanks = countBlanks(doc);
   const unsupported = unsupportedCharacters(data, fontCoverage);
 
-  const update = (patch: Partial<NdaFormData>) => setForm((prev) => ({ ...prev, ...patch }));
-  const updateParty = (index: 0 | 1, patch: Partial<PartyDetails>) =>
-    setForm((prev) => {
-      const parties: NdaFormData["parties"] = [...prev.parties];
-      parties[index] = { ...parties[index], ...patch };
-      return { ...prev, parties };
-    });
+  // The assistant sees the fields as entered (a blank effective date means today) and returns them
+  // with its changes applied. Sending is disabled while waiting, so `form` cannot change meanwhile.
+  async function handleChat(messages: ChatMessage[]): Promise<string> {
+    const turn = await sendChat({ messages, fields: form, today: todayIso() });
+    setForm(turn.fields);
+    return turn.reply;
+  }
 
   async function handleDownload() {
     setStatus("working");
@@ -76,7 +82,9 @@ export function NdaCreator({
 
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
-      <NdaForm data={data} onChange={update} onPartyChange={updateParty} />
+      <div className="lg:sticky lg:top-6 lg:self-start">
+        <ChatPanel greeting={NDA_GREETING} onSend={handleChat} />
+      </div>
 
       <div className="space-y-4 lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto">
         <div className="flex flex-wrap items-center justify-between gap-3">

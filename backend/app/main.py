@@ -9,7 +9,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.config import Settings, get_settings
 from app.db import reset_database
-from app.routers import health
+from app.routers import chat, health
 
 logger = logging.getLogger(__name__)
 
@@ -25,6 +25,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings or get_settings()
 
     app.include_router(health.router)
+    app.include_router(chat.router)
 
     # Unknown API paths answer with JSON rather than falling through to the frontend's 404 page.
     @app.api_route(
