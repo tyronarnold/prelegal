@@ -1,0 +1,17 @@
+# Secrets are passed in at runtime by docker compose, never baked into the image.
+.env
+.env.*
+
+# Version control and local tooling
+.git
+.claude
+scripts
+
+# Dependencies and build output are recreated inside the image
+**/node_modules
+frontend/.next
+frontend/out
+backend/.venv
+**/__pycache__
+**/.pytest_cache
+**/*.db
