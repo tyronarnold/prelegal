@@ -75,4 +75,6 @@ Not built yet: real sign up and sign in (no auth endpoints, so `/api/chat` is op
 Notes:
 
 - Next.js `cacheComponents` and `partialPrefetching` break the static export, so leave them off.
+- The static export cannot proxy `/api` under `next dev` (port 3000), so test anything that calls the backend, such as the chat, through the backend on port 8000 (the scripts or `uv run uvicorn app.main:app`).
+- Merge PRs with the `gh` CLI: the GitHub MCP token cannot merge (it returns 403).
 - Branches are `feature/PL-<n>-<slug>`; commit subjects end with the Jira key, e.g. "... (PL-4)".
