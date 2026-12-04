@@ -15,6 +15,8 @@ class Settings:
     """The SQLite database file. It is deleted and recreated each time the app starts."""
     static_dir: Path
     """The statically exported frontend (frontend/out) to serve at "/"."""
+    secure_cookies: bool = False
+    """Mark the sign-in cookie Secure (HTTPS only). Off by default for http://localhost."""
 
 
 def get_settings() -> Settings:
@@ -27,4 +29,5 @@ def get_settings() -> Settings:
         static_dir=Path(
             os.environ.get("PRELEGAL_STATIC_DIR", BACKEND_DIR.parent / "frontend" / "out")
         ),
+        secure_cookies=os.environ.get("PRELEGAL_SECURE_COOKIES", "").lower() in ("1", "true", "yes"),
     )

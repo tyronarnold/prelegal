@@ -1,5 +1,6 @@
 """Shared test data and builders."""
 
+from fastapi.testclient import TestClient
 from pydantic import BaseModel
 
 from app.documents.conversation import ChatReply
@@ -43,3 +44,13 @@ def terms_update(values: dict[str, str] | None = None, **parties) -> TermsUpdate
 
 def chat_reply(text: str = "OK", document=None, nda=None, terms=None) -> ChatReply:
     return ChatReply(reply=text, document=document, nda=nda, terms=terms)
+
+
+PASSWORD = "correct horse battery"
+
+
+def sign_up(client: TestClient, email: str = "someone@example.com", password: str = PASSWORD):
+    """Signs up (and so signs in) on `client`, which keeps the sign-in cookie for later requests."""
+    response = client.post("/api/auth/signup", json={"email": email, "password": password})
+    assert response.status_code == 201, response.text
+    return response

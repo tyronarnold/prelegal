@@ -10,12 +10,12 @@ def test_root_serves_the_frontend_index(client):
     assert "app home" in response.text
 
 
-def test_login_page_is_served_with_and_without_trailing_slash(client):
-    assert "login page" in client.get("/login/").text
+def test_directory_pages_are_served_with_and_without_trailing_slash(client):
+    assert "about page" in client.get("/about/").text
     # Without the slash, the static files redirect to the directory form of the URL.
-    response = client.get("/login")
+    response = client.get("/about")
     assert response.status_code == 200
-    assert "login page" in response.text
+    assert "about page" in response.text
 
 
 def test_fonts_are_served_from_the_site_root(client):

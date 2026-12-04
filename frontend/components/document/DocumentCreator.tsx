@@ -1,12 +1,15 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { ChatPanel } from "@/components/chat/ChatPanel";
+import { AlertIcon, DocumentIcon, DownloadIcon } from "@/components/ui/icons";
+import { errorBox, primaryButton } from "@/components/ui/styles";
 import { sendChat, type ChatMessage } from "@/lib/chat/api";
+import { DRAFT_DISCLAIMER } from "@/lib/document/disclaimer";
 import { countBlanks } from "@/lib/document/fill";
 import type { CatalogDocument, DocumentLibrary } from "@/lib/document/library";
 import { unsupportedCharacters, type CodePointRanges } from "@/lib/document/pdfFont";
-import { buildDocument, documentFileName, initialState, userText, type ChatState } from "@/lib/document/state";
+import { buildDocument, documentFileName, userText, type ChatState } from "@/lib/document/state";
 import type { LegalDocument } from "@/lib/document/types";
 import { DocumentPreview } from "./DocumentPreview";
 
@@ -53,21 +56,29 @@ function DocumentList({ documents }: { documents: CatalogDocument[] }) {
   return (
     <section
       aria-labelledby="documents-heading"
-      className="space-y-4 bg-white px-6 py-8 shadow-sm ring-1 ring-zinc-200 sm:px-10"
+      className="space-y-5 rounded-2xl bg-white px-6 py-7 shadow-sm ring-1 ring-zinc-200 sm:px-8"
     >
       <div className="space-y-1">
-        <h2 id="documents-heading" className="text-xl font-bold text-brand-navy">
+        <h2 id="documents-heading" className="text-lg font-semibold text-brand-navy">
           Documents I can draft
         </h2>
-        <p className="text-sm text-zinc-600">
+        <p className="text-sm text-zinc-500">
           Tell the assistant what you need. Your document appears here once you have chosen one.
         </p>
       </div>
       <ul className="grid gap-3 sm:grid-cols-2">
         {documents.map((entry) => (
-          <li key={entry.id} className="rounded-md border border-zinc-200 p-3">
-            <p className="font-semibold text-zinc-900">{entry.name}</p>
-            <p className="mt-1 text-sm text-zinc-600">{entry.description}</p>
+          <li
+            key={entry.id}
+            className="flex gap-3 rounded-xl border border-zinc-200 p-4 transition-colors hover:border-brand-blue/40 hover:bg-brand-blue/[0.03]"
+          >
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand-navy/5 text-brand-navy">
+              <DocumentIcon className="size-5" />
+            </span>
+            <div>
+              <p className="font-semibold text-zinc-900">{entry.name}</p>
+              <p className="mt-1 text-sm leading-relaxed text-zinc-500">{entry.description}</p>
+            </div>
           </li>
         ))}
       </ul>
@@ -75,15 +86,47 @@ function DocumentList({ documents }: { documents: CatalogDocument[] }) {
   );
 }
 
+/** The reminder that every document is a draft that needs a lawyer's review. */
+export function DraftNotice() {
+  return (
+    <p
+      role="note"
+      className="flex gap-2.5 rounded-xl bg-brand-yellow/10 px-4 py-3 text-sm text-amber-900 ring-1 ring-brand-yellow/40 ring-inset"
+    >
+      <AlertIcon className="mt-0.5 size-4 shrink-0 text-brand-yellow" />
+      <span>
+        <strong className="font-semibold">Draft for legal review.</strong> {DRAFT_DISCLAIMER}
+      </span>
+    </p>
+  );
+}
+
+/**
+ * The chat with the assistant beside the document it is drafting. The parent holds the document
+ * (`state`) and conversation, so it can save, reopen or reset them; it gets each completed turn
+ * through `onTurn`. To load a different conversation, change `chatKey`.
+ */
 export function DocumentCreator({
   library,
   fontCoverage,
+  state,
+  initialMessages,
+  chatKey,
+  onTurn,
+  actions,
 }: {
   library: DocumentLibrary;
   /** The characters the PDF font can show. */
   fontCoverage: CodePointRanges;
+  state: ChatState;
+  /** The conversation so far when the chat is (re)loaded. */
+  initialMessages: ChatMessage[];
+  chatKey: string | number;
+  /** A turn of the chat completed: the whole conversation now, and the updated state. */
+  onTurn: (messages: ChatMessage[], state: ChatState) => void;
+  /** More buttons for the document's toolbar, such as Save. */
+  actions?: ReactNode;
 }) {
-  const [state, setState] = useState<ChatState>(() => initialState(library));
   const [status, setStatus] = useState<"idle" | "working" | "error">("idle");
   const today = useToday();
 
@@ -94,7 +137,7 @@ export function DocumentCreator({
   // with its changes applied. Sending is disabled while waiting, so `state` cannot change meanwhile.
   async function handleChat(messages: ChatMessage[]): Promise<string> {
     const turn = await sendChat({ messages, state, today: todayIso() });
-    setState(turn.state);
+    onTurn([...messages, { role: "assistant", content: turn.reply }], turn.state);
     return turn.reply;
   }
 
@@ -113,41 +156,50 @@ export function DocumentCreator({
   const blanks = doc ? countBlanks(doc) : 0;
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
-      <div className="lg:sticky lg:top-6 lg:self-start">
-        <ChatPanel greeting={GREETING} onSend={handleChat} />
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-8">
+      <div className="lg:sticky lg:top-24 lg:self-start">
+        <ChatPanel key={chatKey} greeting={GREETING} onSend={handleChat} initialMessages={initialMessages} />
       </div>
 
-      <div className="space-y-4 lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto">
+      <div className="space-y-4">
         {doc === null ? (
           <DocumentList documents={library.catalog} />
         ) : (
           <>
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-sm text-zinc-600" aria-live="polite">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white px-4 py-3 shadow-sm ring-1 ring-zinc-200">
+              <p className="flex items-center gap-2 text-sm text-zinc-600" aria-live="polite">
+                <span
+                  aria-hidden="true"
+                  className={`size-2 rounded-full ${blanks === 0 ? "bg-emerald-500" : "bg-brand-yellow"}`}
+                />
                 {blanks === 0
                   ? "All agreement terms are filled in."
                   : `${blanks} agreement term${blanks === 1 ? "" : "s"} still blank (highlighted below).`}
               </p>
-              <button
-                type="button"
-                onClick={handleDownload}
-                disabled={status === "working"}
-                className="rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-zinc-700 disabled:cursor-wait disabled:opacity-60"
-              >
-                {status === "working" ? "Preparing PDF…" : "Download PDF"}
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                {actions}
+                <button
+                  type="button"
+                  onClick={handleDownload}
+                  disabled={status === "working"}
+                  className={`${primaryButton} disabled:cursor-wait`}
+                >
+                  <DownloadIcon />
+                  {status === "working" ? "Preparing PDF…" : "Download PDF"}
+                </button>
+              </div>
             </div>
+            <DraftNotice />
             <div aria-live="polite">
               {unsupported.length > 0 && (
-                <p className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
+                <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-200 ring-inset">
                   The PDF can&apos;t show these characters, so they will be missing from the download:{" "}
                   <span className="font-medium">{unsupported.join(" ")}</span>
                 </p>
               )}
             </div>
             {status === "error" && (
-              <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
+              <p role="alert" className={errorBox}>
                 The PDF could not be created. Please try again.
               </p>
             )}

@@ -1,4 +1,5 @@
 import { Document, Font, Link, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
+import { PDF_DRAFT_NOTICE } from "@/lib/document/disclaimer";
 import { PDF_FONT } from "@/lib/document/pdfFont";
 import type { Clause, LegalDocument, Paragraph } from "@/lib/document/types";
 
@@ -20,7 +21,7 @@ export function registerPdfFont(locate: (file: string) => string) {
 const styles = StyleSheet.create({
   page: {
     paddingTop: 54,
-    paddingBottom: 60,
+    paddingBottom: 72,
     paddingHorizontal: 60,
     fontFamily: PDF_FONT.family,
     fontSize: 10,
@@ -43,6 +44,15 @@ const styles = StyleSheet.create({
   clause: { flexDirection: "row", marginBottom: 6 },
   clauseNumber: { width: 30 },
   clauseText: { flex: 1, textAlign: "justify" },
+  draftNotice: {
+    position: "absolute",
+    bottom: 44,
+    left: 60,
+    right: 60,
+    textAlign: "center",
+    fontSize: 7.5,
+    color: "#71717a",
+  },
   pageNumber: {
     position: "absolute",
     bottom: 30,
@@ -83,13 +93,19 @@ function Runs({ runs }: { runs: Paragraph }) {
   });
 }
 
-function PageNumber() {
+/** The foot of every page: the reminder that this is a draft, and the page number. */
+function PageFooter() {
   return (
-    <Text
-      style={styles.pageNumber}
-      fixed
-      render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`}
-    />
+    <>
+      <Text style={styles.draftNotice} fixed>
+        {PDF_DRAFT_NOTICE}
+      </Text>
+      <Text
+        style={styles.pageNumber}
+        fixed
+        render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`}
+      />
+    </>
   );
 }
 
@@ -181,7 +197,7 @@ export function DocumentPdf({ doc }: { doc: LegalDocument }) {
         <Text style={styles.small}>
           <Runs runs={doc.coverFooter} />
         </Text>
-        <PageNumber />
+        <PageFooter />
       </Page>
 
       <Page size="LETTER" style={styles.page}>
@@ -192,7 +208,7 @@ export function DocumentPdf({ doc }: { doc: LegalDocument }) {
             <Runs runs={doc.termsFooter} />
           </Text>
         )}
-        <PageNumber />
+        <PageFooter />
       </Page>
     </Document>
   );
