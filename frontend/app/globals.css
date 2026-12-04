@@ -6,6 +6,15 @@
   --font-serif: Georgia, "Times New Roman", Times, serif;
 }
 
+/* Prelegal brand colours, available as utilities such as bg-brand-purple and text-brand-navy. */
+@theme {
+  --color-brand-yellow: #ecad0a; /* accent */
+  --color-brand-blue: #209dd7; /* primary */
+  --color-brand-purple: #753991; /* submit buttons */
+  --color-brand-navy: #032147; /* headings */
+  --color-brand-gray: #888888; /* secondary text */
+}
+
 body {
   background: var(--color-zinc-50);
   color: var(--color-zinc-900);

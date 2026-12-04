@@ -1,0 +1,19 @@
+services:
+  prelegal:
+    build: .
+    image: prelegal:latest
+    container_name: prelegal
+    ports:
+      - "8000:8000"
+    env_file:
+      # Holds OPENROUTER_API_KEY; optional so a fresh clone without .env still starts.
+      - path: .env
+        required: false
+    # No volume: the SQLite database is created from scratch each time the container starts.
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      start_interval: 1s
+      retries: 3

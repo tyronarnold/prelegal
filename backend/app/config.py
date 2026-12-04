@@ -1,0 +1,25 @@
+"""Runtime settings, read from environment variables."""
+
+import os
+from dataclasses import dataclass
+from pathlib import Path
+
+BACKEND_DIR = Path(__file__).resolve().parent.parent
+
+
+@dataclass(frozen=True)
+class Settings:
+    db_path: Path
+    """The SQLite database file. It is deleted and recreated each time the app starts."""
+    static_dir: Path
+    """The statically exported frontend (frontend/out) to serve at "/"."""
+
+
+def get_settings() -> Settings:
+    """Reads the settings from the environment; the defaults suit local development."""
+    return Settings(
+        db_path=Path(os.environ.get("PRELEGAL_DB_PATH", BACKEND_DIR / "prelegal.db")),
+        static_dir=Path(
+            os.environ.get("PRELEGAL_STATIC_DIR", BACKEND_DIR.parent / "frontend" / "out")
+        ),
+    )
