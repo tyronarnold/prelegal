@@ -17,8 +17,9 @@ export default function Home() {
       <header className="mb-8 space-y-1">
         <h1 className="text-3xl font-bold text-zinc-900">Mutual NDA Creator</h1>
         <p className="max-w-2xl text-zinc-600">
-          Fill in the key terms and both parties&apos; details. The agreement updates as you type,
-          and you can download the completed document as a PDF.
+          Tell the assistant about your agreement and it will fill in the terms and both
+          parties&apos; details. The agreement updates as you chat, and you can download the
+          completed document as a PDF.
         </p>
       </header>
       <NdaCreator templates={templates} fontCoverage={fontCoverage} />

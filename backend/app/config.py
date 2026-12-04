@@ -4,6 +4,8 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
+from dotenv import load_dotenv
+
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 
 
@@ -17,6 +19,9 @@ class Settings:
 
 def get_settings() -> Settings:
     """Reads the settings from the environment; the defaults suit local development."""
+    # Outside Docker, pick up the project's .env (for OPENROUTER_API_KEY). Variables that are
+    # already set, such as those docker compose passes in, are left as they are.
+    load_dotenv(BACKEND_DIR.parent / ".env")
     return Settings(
         db_path=Path(os.environ.get("PRELEGAL_DB_PATH", BACKEND_DIR / "prelegal.db")),
         static_dir=Path(

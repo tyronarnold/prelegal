@@ -60,16 +60,17 @@ Backend available at http://localhost:8000
 
 ## Implementation status
 
-Done (PL-2, PL-3, PL-4):
+Done (PL-2 to PL-5):
 
 - **Templates**: Common Paper templates in templates/, listed in catalog.json.
-- **Mutual NDA Creator**: form, live preview and PDF download (frontend/components/nda, frontend/lib/nda). The only document type so far; it uses a form, not AI chat. Templates are read at build time by the server component in `app/(app)/page.tsx`.
-- **Backend**: FastAPI in backend/app (`create_app()` factory in main.py, settings in config.py, SQLite in db.py, routers in routers/). On startup it recreates the database with a `users` table (id, email unique case-insensitive, password_hash, created_at). Only endpoint: `GET /api/health`. Unknown `/api/*` paths return JSON 404; the static frontend is mounted last at `/`.
+- **Mutual NDA Creator**: AI chat on the left, live preview and PDF download on the right (frontend/components/nda, frontend/lib/nda). The only document type so far. Templates are read at build time by the server component in `app/(app)/page.tsx`.
+- **AI chat**: `POST /api/chat` (backend/app/routers/chat.py) is stateless: the browser sends the conversation, the current fields and today's date; the LLM returns a reply plus only the fields that changed (Structured Outputs), which `documents/nda.py` validates and merges before returning the full field set. `app/llm.py` is the only code that calls LiteLLM; tests replace it via the `get_completer` dependency. The frontend uses a generic `components/chat/ChatPanel` and `lib/chat/api.ts` (`sendChat`). The chat lives in memory, so a refresh starts over.
+- **Backend**: FastAPI in backend/app (`create_app()` factory in main.py, settings in config.py, SQLite in db.py, routers in routers/). On startup it recreates the database with a `users` table (id, email unique case-insensitive, password_hash, created_at). Endpoints: `GET /api/health` and `POST /api/chat`. Unknown `/api/*` paths return JSON 404; the static frontend is mounted last at `/`.
 - **Fake login**: `/login/` accepts any non-empty email and password; only the email is kept in localStorage. `SessionGate` guards the `(app)` and `(auth)` route groups. All session access goes through `lib/auth/session.ts` and `useSession`, so real auth replaces only those.
 - **Docker**: multi-stage Dockerfile (node:24-slim builds the frontend, python:3.12-slim + uv runs the backend) and docker-compose.yml (port 8000, optional .env, healthcheck, no volume). The six scripts in scripts/ run `docker compose up --build --detach --wait` / `docker compose down`.
-- **Tests**: backend pytest (`cd backend && uv run pytest`), frontend vitest (`cd frontend && npm test`). The brand colours are Tailwind tokens (`brand-yellow`, `brand-blue`, `brand-purple`, `brand-navy`, `brand-gray`) in globals.css.
+- **Tests**: backend pytest (`cd backend && uv run pytest`; tests that call the real LLM run only with `uv run pytest -m live`), frontend vitest (`cd frontend && npm test`). The brand colours are Tailwind tokens (`brand-yellow`, `brand-blue`, `brand-purple`, `brand-navy`, `brand-gray`) in globals.css.
 
-Not built yet: real sign up and sign in (no auth endpoints), AI chat, the other document types, and document persistence.
+Not built yet: real sign up and sign in (no auth endpoints, so `/api/chat` is open), AI chat for the other document types, and document persistence.
 
 Notes:
 
