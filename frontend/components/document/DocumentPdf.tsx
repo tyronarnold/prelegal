@@ -1,6 +1,6 @@
 import { Document, Font, Link, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
-import { PDF_FONT } from "@/lib/nda/pdfFont";
-import type { NdaDocument, Paragraph } from "@/lib/nda/types";
+import { PDF_FONT } from "@/lib/document/pdfFont";
+import type { Clause, LegalDocument, Paragraph } from "@/lib/document/types";
 
 let fontRegistered = false;
 
@@ -39,8 +39,9 @@ const styles = StyleSheet.create({
   labelCell: { width: "26%", fontWeight: "bold" },
   valueCell: { width: "37%" },
   small: { fontSize: 8.5, color: "#52525b", marginTop: 10 },
-  clause: { flexDirection: "row", marginBottom: 7 },
-  clauseNumber: { width: 18 },
+  sectionHeading: { fontWeight: "bold", marginTop: 6, marginBottom: 5 },
+  clause: { flexDirection: "row", marginBottom: 6 },
+  clauseNumber: { width: 30 },
   clauseText: { flex: 1, textAlign: "justify" },
   pageNumber: {
     position: "absolute",
@@ -68,6 +69,12 @@ function Runs({ runs }: { runs: Paragraph }) {
             {run.text}
           </Link>
         );
+      case "term":
+        return (
+          <Text key={i} style={run.bold ? styles.bold : undefined}>
+            {run.text}
+          </Text>
+        );
       case "field":
         return <Text key={i}>{run.text || `[${run.placeholder}]`}</Text>;
       default:
@@ -86,8 +93,42 @@ function PageNumber() {
   );
 }
 
-/** The completed Mutual NDA as a PDF: the Cover Page, then the Standard Terms on a new page. */
-export function NdaPdf({ doc }: { doc: NdaDocument }) {
+/** Sub-clauses are indented under their parent: "(a)" under "1.1", "(i)" under "(a)". */
+const NESTED_INDENT = [0, 0, 30, 60];
+
+/**
+ * Clauses as a flat list of rows, so pages can break between any two of them. A top-level clause
+ * with a title is a section heading, kept with the lines after it.
+ */
+function ClauseRows({ clauses, depth = 0 }: { clauses: Clause[]; depth?: number }) {
+  return clauses.map((clause) => (
+    <View key={clause.label}>
+      {depth === 0 && clause.title !== undefined ? (
+        <Text style={styles.sectionHeading} minPresenceAhead={36}>
+          {clause.label} {clause.title}
+          {clause.text.length > 0 && (
+            <Text style={{ fontWeight: "normal" }}>
+              {" "}
+              <Runs runs={clause.text} />
+            </Text>
+          )}
+        </Text>
+      ) : (
+        <View style={[styles.clause, { marginLeft: NESTED_INDENT[depth] ?? 60 }]}>
+          <Text style={styles.clauseNumber}>{clause.label}</Text>
+          <Text style={styles.clauseText}>
+            {clause.title && <Text style={styles.bold}>{clause.title} </Text>}
+            <Runs runs={clause.text} />
+          </Text>
+        </View>
+      )}
+      <ClauseRows clauses={clause.children} depth={depth + 1} />
+    </View>
+  ));
+}
+
+/** A completed agreement as a PDF: the Cover Page, then the Standard Terms on a new page. */
+export function DocumentPdf({ doc }: { doc: LegalDocument }) {
   return (
     <Document title={doc.title} creator="Prelegal" producer="Prelegal">
       <Page size="LETTER" style={styles.page}>
@@ -145,17 +186,12 @@ export function NdaPdf({ doc }: { doc: NdaDocument }) {
 
       <Page size="LETTER" style={styles.page}>
         <Text style={styles.title}>{doc.termsTitle}</Text>
-        {doc.clauses.map((clause, i) => (
-          <View key={i} style={styles.clause}>
-            <Text style={styles.clauseNumber}>{i + 1}.</Text>
-            <Text style={styles.clauseText}>
-              <Runs runs={clause} />
-            </Text>
-          </View>
-        ))}
-        <Text style={styles.small}>
-          <Runs runs={doc.termsFooter} />
-        </Text>
+        <ClauseRows clauses={doc.clauses} />
+        {doc.termsFooter && (
+          <Text style={styles.small}>
+            <Runs runs={doc.termsFooter} />
+          </Text>
+        )}
         <PageNumber />
       </Page>
     </Document>

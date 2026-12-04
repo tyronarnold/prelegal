@@ -5,7 +5,8 @@ from typing import Literal, Self
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, model_validator
 
-from app.documents import nda
+from app.documents.conversation import ChatReply, ChatState, apply_reply
+from app.documents.prompt import build_messages
 from app.llm import LLMError, LLMNotConfigured, StructuredCompleter, get_completer
 
 logger = logging.getLogger(__name__)
@@ -25,8 +26,8 @@ class ChatMessage(BaseModel):
 class ChatRequest(BaseModel):
     messages: list[ChatMessage] = Field(min_length=1, max_length=MAX_MESSAGES)
     """The conversation so far, oldest first, ending with the user's new message."""
-    fields: nda.NdaFields
-    """The NDA's current field values."""
+    state: ChatState
+    """The chosen document (if any) and the current field values."""
     today: date
     """The user's local date, for defaults and relative dates such as "tomorrow"."""
 
@@ -39,19 +40,17 @@ class ChatRequest(BaseModel):
 
 class ChatResponse(BaseModel):
     reply: str
-    fields: nda.NdaFields
+    state: ChatState
 
 
 @router.post("/chat")
 def chat(
     request: ChatRequest, complete: StructuredCompleter = Depends(get_completer)
 ) -> ChatResponse:
-    """One turn of the Mutual NDA chat: the assistant's reply and the NDA's updated fields."""
+    """One turn of the chat: the assistant's reply, and the state with its changes applied."""
     history = [message.model_dump() for message in request.messages]
     try:
-        result = complete(
-            nda.build_messages(history, request.fields, request.today), nda.NdaChatReply
-        )
+        result = complete(build_messages(history, request.state, request.today), ChatReply)
     except LLMNotConfigured:
         logger.error("The chat was used, but OPENROUTER_API_KEY is not set.")
         raise HTTPException(503, "The AI assistant is not set up yet.")
@@ -59,4 +58,4 @@ def chat(
         logger.exception("The chat's LLM call failed.")
         raise HTTPException(502, "The AI assistant could not reply. Please try again.")
 
-    return ChatResponse(reply=result.reply, fields=nda.apply_update(request.fields, result.updates))
+    return ChatResponse(reply=result.reply, state=apply_reply(request.state, result))

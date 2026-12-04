@@ -1,23 +1,6 @@
-import type {
-  CoverSectionTemplate,
-  NdaDocument,
-  NdaFormData,
-  NdaSection,
-  NdaTemplates,
-  Paragraph,
-  PartyDetails,
-  PartyRow,
-} from "./types";
-
-/** Which party detail fills each row of the signature table. Other rows stay blank for signing. */
-const PARTY_ROW_FIELDS: Record<string, keyof PartyDetails> = {
-  "Print Name": "name",
-  Title: "title",
-  Company: "company",
-  "Notice Address": "noticeAddress",
-};
-
-const EMPTY_PARTY: PartyDetails = { name: "", title: "", company: "", noticeAddress: "" };
+import { emptyParties, formatDate, partyRow } from "@/lib/document/fill";
+import type { DocumentSection, LegalDocument, Paragraph } from "@/lib/document/types";
+import type { CoverSectionTemplate, NdaFormData, NdaTemplates } from "./types";
 
 /** Form defaults. The suggested Purpose comes from the template's own placeholder. */
 export function defaultFormData(templates: NdaTemplates): NdaFormData {
@@ -34,21 +17,8 @@ export function defaultFormData(templates: NdaTemplates): NdaFormData {
     governingLaw: "",
     jurisdiction: "",
     modifications: "",
-    parties: [{ ...EMPTY_PARTY }, { ...EMPTY_PARTY }],
+    parties: emptyParties(),
   };
-}
-
-/** Formats an ISO date (yyyy-mm-dd) as e.g. "November 30, 2026". Returns "" if invalid. */
-export function formatDate(iso: string): string {
-  const match = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  if (!match) return "";
-  const [year, month, day] = [+match[1], +match[2], +match[3]];
-  const date = new Date(Date.UTC(year, month - 1, day));
-  // Date.UTC rolls impossible dates over (Feb 31 becomes Mar 3), so reject any that changed.
-  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) {
-    return "";
-  }
-  return date.toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" });
 }
 
 /** Longest term, in years, the form accepts. */
@@ -100,8 +70,8 @@ function plainParagraphs(text: string): Paragraph[] {
     .map((p) => [{ kind: "text", text: p }]);
 }
 
-function fillSection(section: CoverSectionTemplate, data: NdaFormData): NdaSection {
-  const filled = (paragraphs: Paragraph[], values: string[]): NdaSection => ({
+function fillSection(section: CoverSectionTemplate, data: NdaFormData): DocumentSection {
+  const filled = (paragraphs: Paragraph[], values: string[]): DocumentSection => ({
     heading: section.heading,
     hint: section.hint,
     paragraphs: fillBlanks(paragraphs, values, section.heading),
@@ -136,42 +106,16 @@ function fillSection(section: CoverSectionTemplate, data: NdaFormData): NdaSecti
   }
 }
 
-/** Number of Cover Page blanks the user has not filled in yet. */
-export function countBlanks(doc: NdaDocument): number {
-  return doc.sections
-    .flatMap((section) => section.paragraphs.flat())
-    .filter((run) => run.kind === "field" && !run.text).length;
-}
-
-/** e.g. "Mutual-NDA-Acme-Inc-Globex-LLC.pdf", or "Mutual-NDA.pdf" before companies are entered. */
-export function pdfFileName(data: NdaFormData): string {
-  const slug = (value: string) => value.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-  return [ "Mutual-NDA", ...data.parties.map((party) => slug(party.company)) ]
-    .filter(Boolean)
-    .join("-") + ".pdf";
-}
-
 /** Combines the templates with the user's answers into the completed agreement. */
-export function buildNdaDocument(templates: NdaTemplates, data: NdaFormData): NdaDocument {
+export function buildNdaDocument(templates: NdaTemplates, data: NdaFormData): LegalDocument {
   const { coverPage, standardTerms } = templates;
-
-  const partyRows: PartyRow[] = coverPage.partyRows.map((label) => {
-    const field = PARTY_ROW_FIELDS[label];
-    return {
-      label,
-      values: field
-        ? [data.parties[0][field].trim(), data.parties[1][field].trim()]
-        : ["", ""],
-    };
-  });
-
   return {
     title: coverPage.title,
     intro: coverPage.intro,
     sections: coverPage.sections.map((section) => fillSection(section, data)),
     signingStatement: coverPage.signingStatement,
     partyColumns: coverPage.partyColumns,
-    partyRows,
+    partyRows: coverPage.partyRows.map((label) => partyRow(label, data.parties)),
     coverFooter: coverPage.footer,
     termsTitle: standardTerms.title,
     clauses: standardTerms.clauses,

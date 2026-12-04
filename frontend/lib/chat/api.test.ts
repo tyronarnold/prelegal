@@ -2,15 +2,15 @@ import { describe, expect, it, vi } from "vitest";
 import { ChatError, MAX_MESSAGES_SENT, sendChat, type ChatMessage } from "./api";
 
 const messages: ChatMessage[] = [{ role: "user", content: "Acme and Beta" }];
-const request = { messages, fields: { governingLaw: "" }, today: "2026-12-04" };
+const request = { messages, state: { governingLaw: "" }, today: "2026-12-04" };
 
 function respond(status: number, body: unknown) {
   return vi.fn<typeof fetch>(async () => new Response(JSON.stringify(body), { status }));
 }
 
 describe("sendChat", () => {
-  it("posts the conversation, fields and date to /api/chat", async () => {
-    const fetchImpl = respond(200, { reply: "Thanks!", fields: { governingLaw: "Delaware" } });
+  it("posts the conversation, state and date to /api/chat", async () => {
+    const fetchImpl = respond(200, { reply: "Thanks!", state: { governingLaw: "Delaware" } });
 
     await sendChat(request, fetchImpl);
 
@@ -20,12 +20,12 @@ describe("sendChat", () => {
     expect(JSON.parse(String(init?.body))).toEqual(request);
   });
 
-  it("returns the assistant's reply and the updated fields", async () => {
-    const fetchImpl = respond(200, { reply: "Thanks!", fields: { governingLaw: "Delaware" } });
+  it("returns the assistant's reply and the updated state", async () => {
+    const fetchImpl = respond(200, { reply: "Thanks!", state: { governingLaw: "Delaware" } });
 
     await expect(sendChat(request, fetchImpl)).resolves.toEqual({
       reply: "Thanks!",
-      fields: { governingLaw: "Delaware" },
+      state: { governingLaw: "Delaware" },
     });
   });
 
@@ -44,7 +44,7 @@ describe("sendChat", () => {
   });
 
   it("sends only the latest messages of a long conversation", async () => {
-    const fetchImpl = respond(200, { reply: "OK", fields: {} });
+    const fetchImpl = respond(200, { reply: "OK", state: {} });
     const long: ChatMessage[] = Array.from({ length: 151 }, (_, index) => ({
       role: index % 2 === 0 ? "user" : "assistant",
       content: `message ${index}`,

@@ -6,8 +6,10 @@ COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
 
 COPY frontend/ ./
-# The build reads the agreement templates from ../templates, so keep them beside frontend/.
+# The build reads the templates and the document list from the project root (../), so keep
+# them beside frontend/.
 COPY templates/ /app/templates/
+COPY catalog.json documents.json /app/
 RUN npm run build
 
 
@@ -27,6 +29,8 @@ COPY backend/pyproject.toml backend/uv.lock ./
 RUN uv sync --frozen --no-dev
 
 COPY backend/app ./app
+# The chat reads the document list (backend/app/documents/registry.py) from the project root.
+COPY catalog.json documents.json /app/
 COPY --from=frontend-build /app/frontend/out /app/frontend/out
 
 EXPOSE 8000

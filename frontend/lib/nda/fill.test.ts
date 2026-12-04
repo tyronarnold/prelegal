@@ -1,14 +1,9 @@
 import { describe, expect, it } from "vitest";
-import {
-  buildNdaDocument,
-  countBlanks,
-  defaultFormData,
-  formatDate,
-  formatYears,
-  pdfFileName,
-} from "./fill";
-import { loadNdaTemplates } from "./load";
-import type { NdaDocument, NdaFormData, Paragraph } from "./types";
+import { countBlanks, pdfFileName } from "@/lib/document/fill";
+import { loadNdaTemplates } from "@/lib/document/load";
+import type { LegalDocument, Paragraph } from "@/lib/document/types";
+import { buildNdaDocument, defaultFormData, formatYears } from "./fill";
+import type { NdaFormData } from "./types";
 
 const templates = loadNdaTemplates();
 
@@ -19,7 +14,7 @@ function text(paragraph: Paragraph): string {
     .join("");
 }
 
-function section(doc: NdaDocument, heading: string): string[] {
+function section(doc: LegalDocument, heading: string): string[] {
   const found = doc.sections.find((s) => s.heading === heading);
   if (!found) throw new Error(`No ${heading} section`);
   return found.paragraphs.map(text);
@@ -42,25 +37,6 @@ function completeForm(): NdaFormData {
   };
 }
 
-describe("formatDate", () => {
-  it("formats ISO dates in long US form", () => {
-    expect(formatDate("2026-11-30")).toBe("November 30, 2026");
-    expect(formatDate("2027-01-01")).toBe("January 1, 2027");
-  });
-
-  it("returns an empty string for missing or invalid dates", () => {
-    expect(formatDate("")).toBe("");
-    expect(formatDate("30/11/2026")).toBe("");
-  });
-
-  it("rejects impossible dates instead of rolling them over", () => {
-    expect(formatDate("2026-02-31")).toBe("");
-    expect(formatDate("2026-13-01")).toBe("");
-    expect(formatDate("2026-00-10")).toBe("");
-    expect(formatDate("2028-02-29")).toBe("February 29, 2028");
-  });
-});
-
 describe("formatYears", () => {
   it("pluralizes", () => {
     expect(formatYears(1)).toBe("1 year");
@@ -76,13 +52,13 @@ describe("formatYears", () => {
   });
 });
 
-describe("pdfFileName", () => {
+describe("pdfFileName for the Mutual NDA", () => {
   it("names the file after both companies", () => {
-    expect(pdfFileName(completeForm())).toBe("Mutual-NDA-Acme-Inc-Globex-LLC.pdf");
+    expect(pdfFileName("Mutual NDA", completeForm().parties)).toBe("Mutual-NDA-Acme-Inc-Globex-LLC.pdf");
   });
 
   it("falls back to a generic name", () => {
-    expect(pdfFileName(defaultFormData(templates))).toBe("Mutual-NDA.pdf");
+    expect(pdfFileName("Mutual NDA", defaultFormData(templates).parties)).toBe("Mutual-NDA.pdf");
   });
 });
 
@@ -188,20 +164,5 @@ describe("blank handling", () => {
       mndaTermYears: Number.NaN,
     });
     expect(countBlanks(doc)).toBe(0);
-  });
-});
-
-describe("pdfFileName edge cases", () => {
-  it("uses only the companies that are filled in", () => {
-    const data = completeForm();
-    data.parties[1].company = "";
-    expect(pdfFileName(data)).toBe("Mutual-NDA-Acme-Inc.pdf");
-  });
-
-  it("drops characters that are unsafe in file names", () => {
-    const data = completeForm();
-    data.parties[0].company = "  A/B: C*?  ";
-    data.parties[1].company = "!!!";
-    expect(pdfFileName(data)).toBe("Mutual-NDA-A-B-C.pdf");
   });
 });

@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import type { Paragraph } from "@/lib/nda/types";
+import type { Paragraph } from "@/lib/document/types";
 
 /** Renders a paragraph's inline runs as HTML. User values are rendered as text, never as markup. */
 export function InlineRuns({ runs }: { runs: Paragraph }) {
@@ -15,7 +15,10 @@ export function InlineRuns({ runs }: { runs: Paragraph }) {
         );
       case "term":
         return (
-          <span key={i} className="underline decoration-dotted underline-offset-2">
+          <span
+            key={i}
+            className={`underline decoration-dotted underline-offset-2${run.bold ? " font-bold" : ""}`}
+          >
             {run.text}
           </span>
         );

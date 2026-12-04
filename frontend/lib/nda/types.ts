@@ -1,19 +1,6 @@
-/** A run of inline content inside a paragraph of the agreement. */
-export type Inline =
-  | { kind: "text"; text: string }
-  | { kind: "bold"; text: string }
-  | { kind: "link"; text: string; href: string }
-  /** A reference in the Standard Terms to a term defined on the Cover Page, e.g. "Purpose". */
-  | { kind: "term"; text: string }
-  /**
-   * A blank the user fills in. `placeholder` is the template's bracketed hint;
-   * `text` is the user's value, or "" while it is still blank.
-   */
-  | { kind: "field"; text: string; placeholder: string };
+import type { Paragraph, PartyDetails, StandardTermsTemplate } from "@/lib/document/types";
 
-export type Paragraph = Inline[];
-
-/** A `### Heading` section of the Cover Page template. */
+/** A `### Heading` section of the Mutual NDA Cover Page template. */
 export interface CoverSectionTemplate {
   heading: string;
   /** Guidance shown under the heading, from the template's `<label>`. */
@@ -34,26 +21,12 @@ export interface CoverPageTemplate {
   footer: Paragraph;
 }
 
-export interface StandardTermsTemplate {
-  title: string;
-  /** Numbered clauses, in order. */
-  clauses: Paragraph[];
-  footer: Paragraph;
-}
-
 export interface NdaTemplates {
   coverPage: CoverPageTemplate;
   standardTerms: StandardTermsTemplate;
 }
 
-export interface PartyDetails {
-  name: string;
-  title: string;
-  company: string;
-  noticeAddress: string;
-}
-
-/** Everything the user enters in the form. */
+/** The Mutual NDA's fields (NdaFields in backend/app/documents/nda.py). */
 export interface NdaFormData {
   purpose: string;
   /** ISO date (yyyy-mm-dd), or "" if not chosen. */
@@ -66,30 +39,4 @@ export interface NdaFormData {
   jurisdiction: string;
   modifications: string;
   parties: [PartyDetails, PartyDetails];
-}
-
-export interface NdaSection {
-  heading: string;
-  hint?: string;
-  paragraphs: Paragraph[];
-}
-
-export interface PartyRow {
-  label: string;
-  /** One value per party; "" for lines left blank for signing. */
-  values: [string, string];
-}
-
-/** The completed agreement, ready to render as HTML or PDF. */
-export interface NdaDocument {
-  title: string;
-  intro: Paragraph;
-  sections: NdaSection[];
-  signingStatement: Paragraph;
-  partyColumns: [string, string];
-  partyRows: PartyRow[];
-  coverFooter: Paragraph;
-  termsTitle: string;
-  clauses: Paragraph[];
-  termsFooter: Paragraph;
 }
